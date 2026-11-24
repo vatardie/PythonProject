@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+
+{% block title %}Корзина — ХВОСТ.{% endblock %}
+{% block description %}Корзина ХВОСТ.: проверьте состав заказа, количество и оформите доставку любимого корма.{% endblock %}
+{% block body_class %}page-cart{% endblock %}
+
+{% block content %}
+<div class="cart-page">
+    <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+            <a href="{% url 'home' %}">Главная</a>
+            <span aria-hidden="true">/</span>
+            <span>Корзина</span>
+        </nav>
+
+        <div class="cart-head">
+            <div class="cart-head__title">
+                <h1 class="cart-title">Корзина</h1>
+                <p class="cart-count">{{ cart.total_quantity }} {{ cart.total_quantity|items_word }}</p>
+            </div>
+            <a class="cart-continue" href="{% url 'catalog' %}">Продолжить покупки&nbsp; ↗</a>
+        </div>
+
+        <div class="cart-steps" aria-label="Этапы оформления">
+            <span class="cart-step is-current"><b>01</b> Корзина</span>
+            <span class="cart-steps__sep" aria-hidden="true">—</span>
+            <span class="cart-step">02 Оформление</span>
+            <span class="cart-steps__sep" aria-hidden="true">—</span>
+            <span class="cart-step">03 Готово</span>
+        </div>
+
+        {% if cart.is_empty %}
+            <section class="cart-empty">
+                <h2 class="cart-empty__title">В корзине пока ничего нет</h2>
+                <p class="cart-empty__text">Выберите корм для своего хвостика —<br>мы бережно довезём его до двери.</p>
+                <a class="btn btn--dark" href="{% url 'catalog' %}">Перейти в каталог&nbsp; ↗</a>
+            </section>
+        {% else %}
+            <div class="cart-layout">
+                <div class="cart-main">
+                    <div class="cart-items" id="cart-items">
+                        {% for item in cart %}
+                            <article class="cart-item" id="item-{{ item.product.id }}">
+                                <div class="cart-item__photo">
+                                    {% if item.product.image %}
+                                        <img class="cart-item__image" src="{{ item.product.image.url }}" alt="Корм {{ item.product.name }}">
+                                    {% endif %}
+                                </div>
+
+                                <div class="cart-item__body">
+                                    <div class="cart-item__info">
+                                        <h2 class="cart-item__title">{{ item.product.name }}</h2>
+                                        <p class="cart-item__subtitle">{{ item.product.subtitle }}</p>
+                                    </div>
+
+                                    <div class="cart-item__bottom">
+                                        <form class="cart-item__remove" method="post" action="{% url 'cart_remove' item.product.id %}">
+                                            {% csrf_token %}
+                                            <button class="linklike" type="submit">Удалить</button>
+                                        </form>
+
+                                        <div class="qty" aria-label="Количество">
+                                            {% if item.quantity > 1 %}
+                                                <form class="qty__form" method="post" action="{% url 'cart_update' item.product.id %}">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="quantity" value="{{ item.quantity|add:'-1' }}">
+                                                    <button class="qty__btn" type="submit" aria-label="Уменьшить количество">−</button>
+                                                </form>
+                                            {% else %}
+                                                <span class="qty__btn is-disabled" aria-hidden="true">−</span>
+                                            {% endif %}
+                                            <span class="qty__value">{{ item.quantity }}</span>
+                                            <form class="qty__form" method="post" action="{% url 'cart_update' item.product.id %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="quantity" value="{{ item.quantity|add:'1' }}">
+                                                <button class="qty__btn" type="submit" aria-label="Увеличить количество">+</button>
+                                            </form>
+                                        </div>
+
+                                        <div class="cart-item__price">
+                                            <span class="cart-item__current">{{ item.line_total|rub }}</span>
+                                            {% if item.product.has_discount %}
+                                                <span class="cart-item__old">{{ item.line_old_total|rub }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+
+                    <div class="cart-hint">
+                        <h2 class="cart-hint__title">Любимый корм — без ожидания</h2>
+                        <p class="cart-hint__text">Доставим заказ от 2 дней. Точный срок появится при оформлении.</p>
+                    </div>
+                </div>
+
+                <aside class="cart-side">
+                    <div class="order-card" id="order">
+                        <h2 class="order-card__title">Ваш заказ</h2>
+
+                        <div class="order-card__rows">
+                            <div class="order-row">
+                                <span>Товары · {{ cart.total_quantity }}</span>
+                                <span class="order-row__value">{{ cart.subtotal|rub }}</span>
+                            </div>
+                            <div class="order-row">
+                                <span>Доставка</span>
+                                <span class="order-row__value">{% if cart.delivery %}{{ cart.delivery|rub }}{% else %}Бесплатно{% endif %}</span>
+                            </div>
+                            {% if cart.discount %}
+                                <div class="order-row order-row--discount">
+                                    <span>Скидка {{ cart.promo_percent }}%</span>
+                                    <span class="order-row__value">−{{ cart.discount|rub }}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <hr class="order-card__divider">
+
+                        <div class="order-card__total">
+                            <span>Итого</span>
+                            <strong>{{ cart.total|rub }}</strong>
+                        </div>
+
+                        {% if cart.savings %}
+                            <p class="order-card__savings">Вы экономите {{ cart.savings|rub }}</p>
+                        {% endif %}
+
+                        <a class="btn btn--dark order-card__btn" href="{% url 'checkout' %}">Перейти к оформлению&nbsp; ↗</a>
+
+                        {% if cart.delivery %}
+                            <p class="order-card__note">До бесплатной доставки — {{ cart.until_free_delivery|rub }}.</p>
+                        {% else %}
+                            <p class="order-card__note">Доставка бесплатная — в заказе<br>уже больше 3 000 ₽.</p>
+                        {% endif %}
+                    </div>
+
+                    <form class="promo-form" method="post" action="{% url 'cart_promo' %}">
+                        {% csrf_token %}
+                        <label class="visually-hidden" for="promo-code">Промокод</label>
+                        <input id="promo-code" class="promo-form__input" type="text" name="promo" value="{{ cart.promo }}" placeholder="Промокод" autocomplete="off">
+                        <button class="promo-form__btn" type="submit">Применить</button>
+                    </form>
+
+                    <p class="cart-safe">Безопасная оплата&nbsp; •&nbsp; Можно оплатить картой или через СБП</p>
+                </aside>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

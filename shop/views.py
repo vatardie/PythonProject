@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Max, Min
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
@@ -128,3 +129,47 @@ def cart_add(request, product_id):
     ):
         return redirect(next_url)
     return redirect("home")
+
+
+def cart_detail(request):
+    return render(request, "shop/cart.html")
+
+
+def checkout(request):
+    return render(request, "shop/checkout.html")
+
+
+@require_POST
+def cart_remove(request, product_id):
+    cart = Cart(request)
+    product = get_object_or_404(Product, id=product_id)
+    cart.remove(product)
+    messages.success(request, f"«{product.name}» удалён из корзины")
+    return redirect(reverse("cart") + "#cart-items")
+
+
+@require_POST
+def cart_update(request, product_id):
+    cart = Cart(request)
+    product = get_object_or_404(Product, id=product_id)
+    try:
+        quantity = int(request.POST.get("quantity", 1))
+    except (TypeError, ValueError):
+        quantity = 1
+    cart.set_quantity(product, max(1, quantity))
+    return redirect(reverse("cart") + f"#item-{product.id}")
+
+
+@require_POST
+def cart_promo(request):
+    cart = Cart(request)
+    code = request.POST.get("promo", "").strip()
+    if not code:
+        cart.clear_promo()
+        messages.info(request, "Промокод убран")
+    elif cart.apply_promo(code):
+        messages.success(request, f"Промокод {code.upper()} применён")
+    else:
+        messages.error(request, "Такой промокод не найден")
+    return redirect(reverse("cart") + "#order")
+

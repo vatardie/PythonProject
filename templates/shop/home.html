@@ -17,7 +17,7 @@
         </div>
 
         <div class="hero__photo">
-            <img src="{% static 'img/hero.png' %}" alt="Собака и кошка рядом с мисками корма ХВОСТ">
+            <img src="{% static 'img/hero.png' %}" alt="Золотистый ретривер на жёлтом фоне">
             <div class="hero__badge">
                 <span class="hero__heart" aria-hidden="true">♡</span>
                 <div class="hero__badge-text">
@@ -73,9 +73,9 @@
         </div>
 
         <div class="filter-row">
-            <span class="filter-pill is-active">Хиты продаж</span>
-            <a class="filter-link" href="#">Для собак</a>
-            <a class="filter-link" href="#">Для кошек</a>
+            <a class="filter-pill is-active" href="{% url 'catalog' %}?sort=popular">Хиты продаж</a>
+            <a class="filter-link" href="{% url 'catalog' %}?pet=dog">Для собак</a>
+            <a class="filter-link" href="{% url 'catalog' %}?pet=cat">Для кошек</a>
         </div>
 
         <div class="product-grid">

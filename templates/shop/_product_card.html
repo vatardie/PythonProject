@@ -1,5 +1,5 @@
 {% load shop_extras %}
-<article class="product-card{% if compact %} product-card--compact{% endif %}">
+<article class="product-card{% if compact %} product-card--compact{% endif %}" id="product-{{ product.id }}">
     <div class="product-card__photo">
         {% if product.image %}
             <img class="product-card__image" src="{{ product.image.url }}" alt="Корм {{ product.name }}" loading="lazy">
@@ -25,7 +25,7 @@
             <form class="product-card__form" method="post" action="{% url 'cart_add' product.id %}">
                 {% csrf_token %}
                 <input type="hidden" name="quantity" value="1">
-                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <input type="hidden" name="next" value="{{ request.get_full_path }}#product-{{ product.id }}">
                 <button class="btn btn--dark product-card__btn" type="submit">В корзину</button>
             </form>
         </div>
