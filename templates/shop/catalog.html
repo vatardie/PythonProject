@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+
+{% block title %}Каталог корма — ХВОСТ.{% endblock %}
+{% block description %}Каталог натурального корма ХВОСТ. для собак и кошек: подберите рацион по возрасту, вкусу и цене.{% endblock %}
+{% block body_class %}page-catalog{% endblock %}
+
+{% block content %}
+<div class="catalog-page">
+    <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+            <a href="{% url 'home' %}">Главная</a>
+            <span aria-hidden="true">/</span>
+            <span>Каталог</span>
+        </nav>
+
+        <div class="catalog-head">
+            <h1 class="catalog-title">Каталог корма</h1>
+            <p class="catalog-count">{{ total_count }} {{ total_count|items_word }}</p>
+        </div>
+
+        <div class="catalog-layout">
+            <form class="filters" method="get" action="{% url 'catalog' %}">
+                <input type="hidden" name="q" value="{{ query }}">
+                <input type="hidden" name="sort" value="{{ sort }}">
+
+                <div class="filters__head">
+                    <h2 class="filters__title">Фильтры</h2>
+                    <a class="filters__reset" href="{% url 'catalog' %}">Сбросить</a>
+                </div>
+
+                <section class="filter-group">
+                    <h3 class="filter-group__title">Для кого</h3>
+                    <div class="filter-options">
+                        {% for value, label, count in pet_options %}
+                            <label class="filter-option">
+                                <input type="checkbox" name="pet" value="{{ value }}"{% if value in pets %} checked{% endif %}>
+                                <span>{{ label }} · {{ count }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <hr class="filter-divider">
+
+                <section class="filter-group">
+                    <h3 class="filter-group__title">Цена, ₽</h3>
+                    <div class="filter-prices">
+                        <input class="filter-price" type="number" name="price_min" inputmode="numeric" min="0" placeholder="от {{ min_price|num }}"{% if price_min is not None %} value="{{ price_min }}"{% endif %} aria-label="Цена от">
+                        <input class="filter-price" type="number" name="price_max" inputmode="numeric" min="0" placeholder="до {{ max_price|num }}"{% if price_max is not None %} value="{{ price_max }}"{% endif %} aria-label="Цена до">
+                    </div>
+                    <div class="filter-range" aria-hidden="true"><span></span></div>
+                </section>
+
+                <section class="filter-group">
+                    <h3 class="filter-group__title">Возраст</h3>
+                    <div class="filter-options">
+                        {% for value, label in age_options %}
+                            <label class="filter-option">
+                                <input type="checkbox" name="age" value="{{ value }}"{% if value in ages %} checked{% endif %}>
+                                <span>{{ label }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <hr class="filter-divider">
+
+                <section class="filter-group">
+                    <h3 class="filter-group__title">Основной ингредиент</h3>
+                    <div class="filter-options">
+                        {% for value, label in ingredient_options %}
+                            <label class="filter-option">
+                                <input type="checkbox" name="ingredient" value="{{ value }}"{% if value in ingredients %} checked{% endif %}>
+                                <span>{{ label }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <button class="btn btn--dark filters__submit" type="submit">Применить фильтры</button>
+
+                <div class="filters__help">
+                    <p class="filters__help-title">Не знаете, что выбрать?</p>
+                    <p class="filters__help-text">Напишите нам — поможем<br>подобрать корм питомцу.</p>
+                </div>
+            </form>
+
+            <div class="catalog-main">
+                <form class="catalog-toolbar" method="get" action="{% url 'catalog' %}">
+                    {% for value in pets %}<input type="hidden" name="pet" value="{{ value }}">{% endfor %}
+                    {% for value in ages %}<input type="hidden" name="age" value="{{ value }}">{% endfor %}
+                    {% for value in ingredients %}<input type="hidden" name="ingredient" value="{{ value }}">{% endfor %}
+                    {% if price_min is not None %}<input type="hidden" name="price_min" value="{{ price_min }}">{% endif %}
+                    {% if price_max is not None %}<input type="hidden" name="price_max" value="{{ price_max }}">{% endif %}
+
+                    <label class="search-field">
+                        <span class="visually-hidden">Поиск по каталогу</span>
+                        <input type="search" name="q" value="{{ query }}" placeholder="Найти любимый корм">
+                    </label>
+
+                    <div class="sort-field">
+                        <span class="visually-hidden">Сортировка</span>
+                        <select name="sort" onchange="this.form.submit()" aria-label="Сортировка">
+                            {% for value, label in sort_options %}
+                                <option value="{{ value }}"{% if sort == value %} selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <span class="sort-field__arrow" aria-hidden="true">↓</span>
+                    </div>
+                </form>
+
+                <div class="product-grid product-grid--catalog">
+                    {% for product in page_obj %}
+                        {% include "shop/_product_card.html" with product=product compact=True %}
+                    {% empty %}
+                        <div class="catalog-empty">
+                            <p>По этим параметрам ничего не нашлось.</p>
+                            <a class="arrow-link" href="{% url 'catalog' %}">Сбросить фильтры&nbsp; ↗</a>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="catalog-footer">
+                    <p class="catalog-footer__info">
+                        Показано {{ page_obj.object_list|length }} из {{ total_count }} {{ total_count|items_word }}
+                    </p>
+                    <nav class="pagination" aria-label="Страницы каталога">
+                        {% for number in page_obj.paginator.page_range %}
+                            <a class="page-btn{% if number == page_obj.number %} is-current{% endif %}" href="?{% query_transform page=number %}"{% if number == page_obj.number %} aria-current="page"{% endif %}>{{ number }}</a>
+                        {% endfor %}
+                        {% if page_obj.has_next %}
+                            <a class="page-btn page-btn--next" href="?{% query_transform page=page_obj.next_page_number %}">Далее</a>
+                        {% else %}
+                            <span class="page-btn page-btn--next is-disabled" aria-disabled="true">Далее</span>
+                        {% endif %}
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

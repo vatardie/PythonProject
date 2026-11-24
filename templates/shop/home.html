@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}ХВОСТ. — натуральный корм для собак и кошек{% endblock %}
+{% block body_class %}page-home{% endblock %}
+{% block header_login %}{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container hero__inner">
+        <div class="hero__content">
+            <p class="eyebrow">Полезно в миске. Счастье в хвосте.</p>
+            <h1 class="hero__title">Любовь —<br>в каждой<br>грануле.</h1>
+            <p class="hero__text">Натуральный корм для собак и кошек.<br>Всё нужное для долгой и активной жизни.</p>
+            <a class="btn btn--dark btn--hero" href="{% url 'catalog' %}">Подобрать корм&nbsp; ↗</a>
+            <p class="hero__note">Доставка от 2 дней&nbsp; •&nbsp; Бесплатно от 3 000 ₽</p>
+        </div>
+
+        <div class="hero__photo">
+            <img src="{% static 'img/hero.png' %}" alt="Собака и кошка рядом с мисками корма ХВОСТ">
+            <div class="hero__badge">
+                <span class="hero__heart" aria-hidden="true">♡</span>
+                <div class="hero__badge-text">
+                    <strong>100% заботы</strong>
+                    <span>0% лишнего</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="ticker">
+    <div class="container">
+        <p>Мясо на первом месте&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;Без искусственных красителей&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;Одобрено хвостиками</p>
+    </div>
+</div>
+
+<section class="section categories">
+    <div class="container">
+        <div class="section-head">
+            <h2 class="h2">Для каждого хвостика</h2>
+            <p class="section-note">У каждого свой вкус. У нас — его любимый.</p>
+        </div>
+
+        <div class="category-grid">
+            <a class="category-card category-card--accent" href="{% url 'catalog' %}?pet=dog">
+                <span class="category-card__num">01</span>
+                <span class="category-card__title">Для собак</span>
+                <span class="category-card__text">Сухой и влажный корм</span>
+                <span class="category-card__arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="category-card" href="{% url 'catalog' %}?pet=cat">
+                <span class="category-card__num">02</span>
+                <span class="category-card__title">Для кошек</span>
+                <span class="category-card__text">На каждый день и для особых случаев</span>
+                <span class="category-card__arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="category-card" href="{% url 'catalog' %}">
+                <span class="category-card__num">03</span>
+                <span class="category-card__title">Лакомства</span>
+                <span class="category-card__text">Вкусная награда за просто так</span>
+                <span class="category-card__arrow" aria-hidden="true">↗</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section products">
+    <div class="container">
+        <div class="section-head section-head--row">
+            <h2 class="h2">Любимое в миске</h2>
+            <a class="arrow-link" href="{% url 'catalog' %}">Все товары&nbsp; ↗</a>
+        </div>
+
+        <div class="filter-row">
+            <span class="filter-pill is-active">Хиты продаж</span>
+            <a class="filter-link" href="#">Для собак</a>
+            <a class="filter-link" href="#">Для кошек</a>
+        </div>
+
+        <div class="product-grid">
+            {% for product in featured %}
+                {% include "shop/_product_card.html" %}
+            {% empty %}
+                <p class="empty-note">Скоро здесь появятся товары.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="promo">
+    <div class="container">
+        <div class="promo-banner">
+            <div class="promo-banner__content">
+                <p class="eyebrow">Первое знакомство</p>
+                <h2 class="promo-banner__title">Хорошая привычка<br>начинается с миски.</h2>
+                <p class="promo-banner__text">Скидка на первый заказ по промокоду ПРИВЕТ</p>
+                <a class="btn btn--dark btn--hero" href="{% url 'catalog' %}">Выбрать корм&nbsp; ↗</a>
+            </div>
+
+            <div class="promo-banner__big" aria-hidden="true">−15%</div>
+
+            <div class="promo-code">
+                <span>Промокод:</span> ПРИВЕТ
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section advantages">
+    <div class="container">
+        <h2 class="h2">Только нужное. Ничего лишнего.</h2>
+
+        <div class="advantages-grid">
+            <div class="advantage">
+                <span class="advantage__num">01</span>
+                <h3 class="advantage__title">Честный состав</h3>
+                <p class="advantage__text">Мясо — первый ингредиент.<br>Без сои, красителей и усилителей вкуса.</p>
+            </div>
+            <div class="advantage">
+                <span class="advantage__num">02</span>
+                <h3 class="advantage__title">Забота каждый день</h3>
+                <p class="advantage__text">Сбалансированные рецепты для энергии,<br>здоровой шерсти и хорошего настроения.</p>
+            </div>
+            <div class="advantage">
+                <span class="advantage__num">03</span>
+                <h3 class="advantage__title">Привезём к двери</h3>
+                <p class="advantage__text">Доставка по всей России от 2 дней.<br>Заказы от 3 000 ₽ доставим бесплатно.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="faq" id="faq">
+    <div class="container faq__inner">
+        <div class="faq__intro">
+            <h2 class="h2">Вы спрашивали</h2>
+            <p>Поможем разобраться<br>и выбрать лучшее.</p>
+        </div>
+
+        <div class="faq__list">
+            <details class="faq-item" name="faq" open>
+                <summary class="faq-question">Как перевести питомца на новый корм?</summary>
+                <div class="faq-answer">
+                    <p>Постепенно, за 7–10 дней: добавляйте новый корм к привычному,<br>каждый день увеличивая его долю.</p>
+                </div>
+            </details>
+
+            <details class="faq-item" name="faq">
+                <summary class="faq-question">Как подобрать размер порции?</summary>
+                <div class="faq-answer">
+                    <p>Ориентируйтесь на вес и активность питомца: на каждой упаковке есть таблица порций.<br>Если сомневаетесь — напишите нам, поможем рассчитать.</p>
+                </div>
+            </details>
+
+            <details class="faq-item" name="faq">
+                <summary class="faq-question">Какие есть способы доставки?</summary>
+                <div class="faq-answer">
+                    <p>Курьером до двери, в пункт выдачи или в регионы России.<br>Заказы от 3 000 ₽ доставим бесплатно.</p>
+                </div>
+            </details>
+        </div>
+    </div>
+</section>
+{% endblock %}

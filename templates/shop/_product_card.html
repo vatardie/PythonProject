@@ -1,0 +1,33 @@
+{% load shop_extras %}
+<article class="product-card{% if compact %} product-card--compact{% endif %}">
+    <div class="product-card__photo">
+        {% if product.image %}
+            <img class="product-card__image" src="{{ product.image.url }}" alt="Корм {{ product.name }}" loading="lazy">
+        {% endif %}
+        {% if product.badge %}
+            <span class="product-badge">{{ product.badge }}</span>
+        {% endif %}
+    </div>
+
+    <div class="product-card__body">
+        <h3 class="product-card__title">{{ product.name }}</h3>
+        <p class="product-card__subtitle">
+            {% if compact %}{{ product.subtitle_short|default:product.subtitle }}{% else %}{{ product.subtitle }}{% endif %}
+        </p>
+
+        <div class="product-card__bottom">
+            <div class="product-card__price">
+                <span class="product-card__current">{{ product.price|rub }}</span>
+                {% if product.has_discount and not compact %}
+                    <span class="product-card__old">{{ product.old_price|rub }}</span>
+                {% endif %}
+            </div>
+            <form class="product-card__form" method="post" action="{% url 'cart_add' product.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="quantity" value="1">
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="btn btn--dark product-card__btn" type="submit">В корзину</button>
+            </form>
+        </div>
+    </div>
+</article>

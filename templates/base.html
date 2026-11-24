@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ХВОСТ. — натуральный корм для собак и кошек{% endblock %}</title>
+    <meta name="description" content="{% block description %}Натуральный корм для собак и кошек. Мясо на первом месте, без искусственных красителей. Доставка по всей России.{% endblock %}">
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="brand" href="{% url 'home' %}" aria-label="ХВОСТ. — на главную">
+            <span class="brand__name">ХВОСТ.</span>
+            <span class="brand__tagline">Еда для тех, кого любят</span>
+        </a>
+
+        <nav class="main-nav" aria-label="Основная навигация">
+            <a class="main-nav__link{% if active_nav == 'catalog' %} is-active{% endif %}" href="{% url 'catalog' %}"{% if active_nav == 'catalog' %} aria-current="page"{% endif %}>Каталог</a>
+            <a class="main-nav__link{% if active_nav == 'about' %} is-active{% endif %}" href="#" title="Раздел скоро появится"{% if active_nav == 'about' %} aria-current="page"{% endif %}>О корме</a>
+            <a class="main-nav__link{% if active_nav == 'delivery' %} is-active{% endif %}" href="#" title="Раздел скоро появится"{% if active_nav == 'delivery' %} aria-current="page"{% endif %}>Доставка</a>
+            <a class="main-nav__link{% if active_nav == 'contacts' %} is-active{% endif %}" href="#" title="Раздел скоро появится"{% if active_nav == 'contacts' %} aria-current="page"{% endif %}>Контакты</a>
+        </nav>
+
+        <div class="header-actions">
+            {% block header_login %}<a class="login-link" href="#" title="Вход скоро появится">Войти</a>{% endblock %}
+            <button class="btn btn--dark cart-btn" type="button" title="Корзина скоро появится">
+                Корзина · {{ cart_count }}
+            </button>
+        </div>
+    </div>
+</header>
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <a class="footer-logo" href="{% url 'home' %}">ХВОСТ.</a>
+                <p class="footer-slogan">Для тех, кто делает<br>нашу жизнь теплее.</p>
+            </div>
+
+            <div class="footer-col">
+                <p class="footer-col__title">Магазин</p>
+                <a href="{% url 'catalog' %}?pet=dog">Для собак</a>
+                <a href="{% url 'catalog' %}?pet=cat">Для кошек</a>
+                <a href="{% url 'catalog' %}">Лакомства</a>
+            </div>
+
+            <div class="footer-col">
+                <p class="footer-col__title">Информация</p>
+                <a href="#" title="Раздел скоро появится">О корме</a>
+                <a href="#" title="Раздел скоро появится">Доставка и оплата</a>
+                <a href="#faq">Вопросы и ответы</a>
+            </div>
+
+            <div class="footer-col">
+                <p class="footer-col__title">На связи</p>
+                <a href="mailto:hello@hvost.example">hello@hvost.example</a>
+                <span>Ежедневно, 9:00–21:00</span>
+                <a href="mailto:hello@hvost.example">Написать нам&nbsp; ↗</a>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 ХВОСТ. С заботой о каждом питомце.</p>
+            <a href="#" title="Раздел скоро появится">Политика конфиденциальности</a>
+        </div>
+    </div>
+</footer>
+
+{% if messages %}
+<div class="toasts">
+    {% for message in messages %}
+        <div class="toast toast--{{ message.tags }}" role="status">
+            {{ message }}
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+</body>
+</html>
