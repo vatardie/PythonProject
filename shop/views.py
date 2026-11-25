@@ -1,13 +1,16 @@
 from django.contrib import messages
+from django.contrib.auth import login, logout
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Max, Min
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from .cart import Cart
-from .models import Product
+from .cart import FREE_DELIVERY_FROM, Cart
+from .forms import CheckoutForm, LoginForm, RegisterForm
+from .models import Order, OrderItem, Product
 
 SORT_OPTIONS = [
     ("popular", "По популярности"),
@@ -24,6 +27,55 @@ def home(request):
     return render(request, "shop/home.html", {"featured": featured})
 
 
+def login_view(request):
+    if request.user.is_authenticated:
+        return redirect("home")
+
+    next_url = request.POST.get("next") or request.GET.get("next") or ""
+    if request.method == "POST":
+        form = LoginForm(request, data=request.POST)
+        if form.is_valid():
+            login(request, form.user)
+            if next_url and url_has_allowed_host_and_scheme(
+                next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return redirect(next_url)
+            return redirect("home")
+    else:
+        form = LoginForm(request)
+
+    return render(request, "shop/login.html", {"form": form, "next": next_url})
+
+
+def register_view(request):
+    if request.user.is_authenticated:
+        return redirect("home")
+
+    if request.method == "POST":
+        form = RegisterForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, "Аккаунт создан")
+            return redirect("home")
+    else:
+        form = RegisterForm()
+
+    return render(request, "shop/register.html", {"form": form})
+
+
+@require_POST
+def logout_view(request):
+    logout(request)
+    return redirect("home")
+
+
+def about(request):
+    return render(request, "shop/about.html", {"active_nav": "about"})
+
+
 def catalog(request):
     products = Product.objects.all()
 
@@ -35,7 +87,6 @@ def catalog(request):
             for product in Product.objects.all()
             if needle in product.name.casefold()
             or needle in product.subtitle.casefold()
-            or needle in product.flavor.casefold()
         ]
         products = products.filter(id__in=matching_ids)
 
@@ -136,7 +187,59 @@ def cart_detail(request):
 
 
 def checkout(request):
-    return render(request, "shop/checkout.html")
+    cart = Cart(request)
+    if cart.is_empty():
+        messages.info(request, "Корзина пуста — сначала добавьте корм.")
+        return redirect("cart")
+
+    if request.method == "POST":
+        form = CheckoutForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                order = form.save(commit=False)
+                if request.user.is_authenticated:
+                    order.user = request.user
+                order.promo_code = cart.promo
+                order.subtotal = cart.subtotal
+                order.discount = cart.discount
+                order.delivery_cost = (
+                    0 if cart.subtotal >= FREE_DELIVERY_FROM else order.delivery_price
+                )
+                order.total = order.subtotal - order.discount + order.delivery_cost
+                order.save()
+
+                for item in cart:
+                    product = item["product"]
+                    OrderItem.objects.create(
+                        order=order,
+                        product=product,
+                        name=product.name,
+                        subtitle=product.subtitle,
+                        price=product.price,
+                        quantity=item["quantity"],
+                    )
+
+            cart.clear()
+            return redirect("checkout_success", token=order.token)
+    else:
+        initial = {}
+        if request.user.is_authenticated:
+            initial = {
+                "name": request.user.first_name or request.user.username,
+                "email": request.user.email,
+            }
+        form = CheckoutForm(initial=initial)
+
+    return render(
+        request,
+        "shop/checkout.html",
+        {"form": form, "cart": cart, "delivery_prices": Order.DELIVERY_PRICES},
+    )
+
+
+def checkout_success(request, token):
+    order = get_object_or_404(Order, token=token)
+    return render(request, "shop/checkout_success.html", {"order": order})
 
 
 @require_POST

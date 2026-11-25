@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}О корме — ХВОСТ.{% endblock %}
+{% block body_class %}page-about{% endblock %}
+
+{% block content %}
+<div class="about-page">
+    <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+            <a href="{% url 'home' %}">Главная</a>
+            <span aria-hidden="true">/</span>
+            <span>О корме</span>
+        </nav>
+
+        <section class="about-hero">
+            <div class="about-hero__text">
+                <p class="eyebrow">О корме ХВОСТ.</p>
+                <h1 class="about-title">Не просто корм.<br>Ежедневная<br>забота.</h1>
+                <p class="about-lead">Хорошее самочувствие начинается с простых вещей:<br>понятного состава, сбалансированного рациона<br>и любви, которую чувствует ваш питомец.</p>
+                <p class="eyebrow about-hero__bottom">Полезно в миске. Счастье в хвосте.</p>
+            </div>
+            <div class="about-hero__photo">
+                <img src="{% static 'img/hero.png' %}" alt="Золотистый ретривер на жёлтом фоне">
+            </div>
+        </section>
+
+        <section class="about-section">
+            <h2 class="about-h2">Что внутри — важно</h2>
+            <div class="about-cards">
+                <article class="about-card about-card--accent">
+                    <p class="about-card__value">65%</p>
+                    <h3 class="about-card__title">Мясных ингредиентов</h3>
+                    <p class="about-card__text">Животный белок — основа рецептов<br>и энергия для новых открытий.</p>
+                </article>
+                <article class="about-card">
+                    <p class="about-card__value">0%</p>
+                    <h3 class="about-card__title">Лишних добавок</h3>
+                    <p class="about-card__text">Без сои, искусственных красителей<br>и усилителей вкуса.</p>
+                </article>
+                <article class="about-card">
+                    <p class="about-card__value">100%</p>
+                    <h3 class="about-card__title">Заботы каждый день</h3>
+                    <p class="about-card__text">Рецепты для разного возраста,<br>размера и потребностей питомца.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="about-menu">
+            <div class="about-menu__intro">
+                <h2 class="about-menu__title">Новое меню —<br>без спешки.</h2>
+                <p class="about-menu__text">Переходите на новый корм за 7–10 дней.<br>Свежая вода всегда должна быть рядом.</p>
+            </div>
+            <div class="about-steps">
+                <article class="about-step">
+                    <p class="about-step__day">1–3 день</p>
+                    <p class="about-step__value">25%</p>
+                    <p class="about-step__label">нового корма</p>
+                    <div class="about-step__bar"><span style="width:25%"></span></div>
+                </article>
+                <article class="about-step">
+                    <p class="about-step__day">4–5 день</p>
+                    <p class="about-step__value">50%</p>
+                    <p class="about-step__label">нового корма</p>
+                    <div class="about-step__bar"><span style="width:50%"></span></div>
+                </article>
+                <article class="about-step">
+                    <p class="about-step__day">6–7 день</p>
+                    <p class="about-step__value">75%</p>
+                    <p class="about-step__label">нового корма</p>
+                    <div class="about-step__bar"><span style="width:75%"></span></div>
+                </article>
+                <article class="about-step">
+                    <p class="about-step__day">8–10 день</p>
+                    <p class="about-step__value">100%</p>
+                    <p class="about-step__label">нового корма</p>
+                    <div class="about-step__bar"><span style="width:100%"></span></div>
+                </article>
+            </div>
+        </section>
+
+        <div class="about-cta">
+            <p>Найдём любимый вкус вашего хвостика?</p>
+            <a class="btn btn--yellow" href="{% url 'catalog' %}">Перейти в каталог&nbsp; ↗</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -22,13 +22,20 @@
 
         <nav class="main-nav" aria-label="Основная навигация">
             <a class="main-nav__link{% if active_nav == 'catalog' %} is-active{% endif %}" href="{% url 'catalog' %}"{% if active_nav == 'catalog' %} aria-current="page"{% endif %}>Каталог</a>
-            <span class="main-nav__link" title="Раздел скоро появится">О корме</span>
-            <span class="main-nav__link" title="Раздел скоро появится">Доставка</span>
-            <span class="main-nav__link" title="Раздел скоро появится">Контакты</span>
+            <a class="main-nav__link{% if active_nav == 'about' %} is-active{% endif %}" href="{% url 'about' %}"{% if active_nav == 'about' %} aria-current="page"{% endif %}>О корме</a>
         </nav>
 
         <div class="header-actions">
-            {% block header_login %}<span class="login-link" title="Вход скоро появится">Войти</span>{% endblock %}
+            {% block header_login %}
+                {% if user.is_authenticated %}
+                    <form class="logout-form" method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button class="login-link" type="submit">Выйти</button>
+                    </form>
+                {% else %}
+                    <a class="login-link" href="{% url 'login' %}">Войти</a>
+                {% endif %}
+            {% endblock %}
             <a class="btn btn--dark cart-btn" href="{% url 'cart' %}">
                 Корзина · {{ cart_count }}
             </a>
@@ -64,8 +71,7 @@
 
             <div class="footer-col">
                 <p class="footer-col__title">Информация</p>
-                <span title="Раздел скоро появится">О корме</span>
-                <span title="Раздел скоро появится">Доставка и оплата</span>
+                <a href="{% url 'about' %}">О корме</a>
                 <a href="{% url 'home' %}#faq">Вопросы и ответы</a>
             </div>
 
@@ -79,7 +85,12 @@
 
         <div class="footer-bottom">
             <p>© 2026 ХВОСТ. С заботой о каждом питомце.</p>
-            <span title="Раздел скоро появится">Политика конфиденциальности</span>
+            <div class="footer-bottom__links">
+                {% if user.is_staff %}
+                    <a href="{% url 'admin:index' %}">Админка</a>
+                {% endif %}
+                <span title="Раздел скоро появится">Политика конфиденциальности</span>
+            </div>
         </div>
     </div>
 </footer>

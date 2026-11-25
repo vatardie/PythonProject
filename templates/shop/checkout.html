@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% load shop_extras %}
 
 {% block title %}Оформление заказа — ХВОСТ.{% endblock %}
 {% block body_class %}page-checkout{% endblock %}
 
 {% block content %}
-<div class="simple-page">
+<div class="checkout-page">
     <div class="container">
         <nav class="breadcrumbs" aria-label="Хлебные крошки">
             <a href="{% url 'home' %}">Главная</a>
@@ -14,9 +15,135 @@
             <span>Оформление</span>
         </nav>
 
-        <h1 class="simple-title">Оформление заказа</h1>
-        <p class="simple-text">Скоро здесь можно будет оформить доставку. Пока вернитесь в корзину — товары сохранились.</p>
-        <a class="btn btn--dark" href="{% url 'cart' %}">Вернуться в корзину</a>
+        <div class="checkout-head">
+            <h1 class="checkout-title">Оформление заказа</h1>
+            <p class="checkout-step">Шаг 2 из 3</p>
+        </div>
+
+        <div class="checkout-layout">
+            <form class="checkout-form" method="post" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="form-errors">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <h2 class="checkout-form__title">Получатель</h2>
+                <div class="form-grid">
+                    <div class="form-field">
+                        {{ form.name.label_tag }}
+                        {{ form.name }}
+                        {{ form.name.errors }}
+                    </div>
+                    <div class="form-field">
+                        {{ form.phone.label_tag }}
+                        {{ form.phone }}
+                        {{ form.phone.errors }}
+                    </div>
+                    <div class="form-field form-field--full">
+                        {{ form.email.label_tag }}
+                        {{ form.email }}
+                        {{ form.email.errors }}
+                    </div>
+                </div>
+
+                <h2 class="checkout-form__title">Доставка</h2>
+                <div class="form-grid">
+                    <div class="form-field">
+                        {{ form.city.label_tag }}
+                        {{ form.city }}
+                        {{ form.city.errors }}
+                    </div>
+                    <div class="form-field">
+                        {{ form.address.label_tag }}
+                        {{ form.address }}
+                        {{ form.address.errors }}
+                    </div>
+                </div>
+
+                <div class="choice-list">
+                    {% for radio in form.delivery_method %}
+                        <label class="choice">
+                            {{ radio.tag }}
+                            <span class="choice__label">{{ radio.choice_label }}</span>
+                            {% if radio.data.value == "courier" %}
+                                <span class="choice__price">290 ₽</span>
+                            {% elif radio.data.value == "pickup" %}
+                                <span class="choice__price">190 ₽</span>
+                            {% else %}
+                                <span class="choice__price">390 ₽</span>
+                            {% endif %}
+                        </label>
+                    {% endfor %}
+                </div>
+                {{ form.delivery_method.errors }}
+                <p class="form-note">При заказе от 3 000 ₽ доставка бесплатная.</p>
+
+                <h2 class="checkout-form__title">Оплата</h2>
+                <div class="choice-list">
+                    {% for radio in form.payment_method %}
+                        <label class="choice">
+                            {{ radio.tag }}
+                            <span class="choice__label">{{ radio.choice_label }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                {{ form.payment_method.errors }}
+
+                <h2 class="checkout-form__title">Комментарий</h2>
+                <div class="form-field">
+                    {{ form.comment }}
+                    {{ form.comment.errors }}
+                </div>
+
+                <label class="consent">
+                    {{ form.consent }}
+                    <span>Согласен с обработкой персональных данных и условиями заказа.</span>
+                </label>
+                {{ form.consent.errors }}
+
+                <button class="btn btn--dark checkout-submit" type="submit">Оформить заказ</button>
+            </form>
+
+            <aside class="checkout-summary">
+                <h2 class="checkout-summary__title">Ваш заказ</h2>
+                <ul class="checkout-items">
+                    {% for item in cart %}
+                        <li class="checkout-item">
+                            <span>{{ item.product.name }} × {{ item.quantity }}</span>
+                            <span>{{ item.line_total|rub }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <div class="checkout-rows">
+                    <div class="order-row">
+                        <span>Товары</span>
+                        <span class="order-row__value">{{ cart.subtotal|rub }}</span>
+                    </div>
+                    {% if cart.discount %}
+                        <div class="order-row">
+                            <span>Скидка</span>
+                            <span class="order-row__value">−{{ cart.discount|rub }}</span>
+                        </div>
+                    {% endif %}
+                    <div class="order-row">
+                        <span>Доставка</span>
+                        <span class="order-row__value">{% if cart.delivery %}{{ cart.delivery|rub }}{% else %}Бесплатно{% endif %}</span>
+                    </div>
+                </div>
+
+                <hr class="checkout-summary__line">
+
+                <div class="checkout-total">
+                    <span>Итого</span>
+                    <strong>{{ cart.total|rub }}</strong>
+                </div>
+                <p class="checkout-note">Точная стоимость доставки — после выбора способа.</p>
+
+                <a class="checkout-edit" href="{% url 'cart' %}">Изменить корзину</a>
+            </aside>
+        </div>
     </div>
 </div>
 {% endblock %}

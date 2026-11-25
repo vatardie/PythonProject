@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+
+{% block title %}Заказ {{ order.number }} — ХВОСТ.{% endblock %}
+{% block body_class %}page-checkout{% endblock %}
+
+{% block content %}
+<div class="checkout-page">
+    <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+            <a href="{% url 'home' %}">Главная</a>
+            <span aria-hidden="true">/</span>
+            <a href="{% url 'cart' %}">Корзина</a>
+            <span aria-hidden="true">/</span>
+            <span>Заказ оформлен</span>
+        </nav>
+
+        <div class="checkout-head">
+            <h1 class="checkout-title">Заказ оформлен</h1>
+            <p class="checkout-step">{{ order.number }}</p>
+        </div>
+
+        <div class="checkout-success">
+            <p class="checkout-success__text">Спасибо! Мы свяжемся с вами по телефону {{ order.phone }}, чтобы подтвердить заказ.</p>
+
+            <div class="checkout-success__grid">
+                <div>
+                    <h2 class="checkout-form__title">Состав заказа</h2>
+                    <ul class="checkout-items">
+                        {% for item in order.items.all %}
+                            <li class="checkout-item">
+                                <span>{{ item.name }} × {{ item.quantity }}</span>
+                                <span>{{ item.line_total|rub }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div>
+                    <h2 class="checkout-form__title">Доставка</h2>
+                    <p class="checkout-success__info">
+                        {{ order.get_delivery_method_display }}<br>
+                        {{ order.city }}{% if order.address %}, {{ order.address }}{% endif %}
+                    </p>
+                    <h2 class="checkout-form__title">Оплата</h2>
+                    <p class="checkout-success__info">{{ order.get_payment_method_display }}</p>
+                </div>
+            </div>
+
+            <div class="checkout-rows">
+                <div class="order-row">
+                    <span>Товары</span>
+                    <span class="order-row__value">{{ order.subtotal|rub }}</span>
+                </div>
+                {% if order.discount %}
+                    <div class="order-row">
+                        <span>Скидка</span>
+                        <span class="order-row__value">−{{ order.discount|rub }}</span>
+                    </div>
+                {% endif %}
+                <div class="order-row">
+                    <span>Доставка</span>
+                    <span class="order-row__value">{% if order.delivery_cost %}{{ order.delivery_cost|rub }}{% else %}Бесплатно{% endif %}</span>
+                </div>
+            </div>
+
+            <div class="checkout-total">
+                <span>Итого</span>
+                <strong>{{ order.total|rub }}</strong>
+            </div>
+
+            <a class="btn btn--dark" href="{% url 'catalog' %}">Вернуться в каталог</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
