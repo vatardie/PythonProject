@@ -1,3 +1,7 @@
+from pathlib import Path
+import shutil
+
+from django.conf import settings
 from django.core.management.base import BaseCommand
 
 from shop.models import Product
@@ -136,3 +140,16 @@ class Command(BaseCommand):
                 f"Готово: создано {created_count}, обновлено {updated_count} товаров."
             )
         )
+
+        self._attach_placeholder_photo()
+
+    def _attach_placeholder_photo(self):
+        source = Path(settings.BASE_DIR) / "static" / "img" / "product-placeholder.jpg"
+        target_dir = Path(settings.MEDIA_ROOT) / "products"
+        target = target_dir / "placeholder.jpg"
+        if not source.exists():
+            return
+        target_dir.mkdir(parents=True, exist_ok=True)
+        if not target.exists():
+            shutil.copyfile(source, target)
+        Product.objects.filter(image="").update(image="products/placeholder.jpg")

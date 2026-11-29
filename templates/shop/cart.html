@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load shop_extras %}
+{% load shop_extras static %}
 
 {% block title %}Корзина — ХВОСТ.{% endblock %}
 {% block description %}Корзина ХВОСТ.: проверьте состав заказа, количество и оформите доставку любимого корма.{% endblock %}
@@ -8,11 +8,6 @@
 {% block content %}
 <div class="cart-page">
     <div class="container">
-        <nav class="breadcrumbs" aria-label="Хлебные крошки">
-            <a href="{% url 'home' %}">Главная</a>
-            <span aria-hidden="true">/</span>
-            <span>Корзина</span>
-        </nav>
 
         <div class="cart-head">
             <div class="cart-head__title">
@@ -45,6 +40,8 @@
                                 <div class="cart-item__photo">
                                     {% if item.product.image %}
                                         <img class="cart-item__image" src="{{ item.product.image.url }}" alt="Корм {{ item.product.name }}">
+                                    {% else %}
+                                        <img class="cart-item__image" src="{% static 'img/product-placeholder.jpg' %}" alt="Корм {{ item.product.name }}">
                                     {% endif %}
                                 </div>
 

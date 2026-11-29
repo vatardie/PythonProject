@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+
+{% block title %}Заказ {{ order.number }} — ХВОСТ.{% endblock %}
+{% block body_class %}page-account{% endblock %}
+
+{% block content %}
+<div class="account-page">
+    <div class="container">
+
+        <div class="account-head">
+            <div>
+                <h1 class="account-title">Заказ {{ order.number }}</h1>
+                <p class="account-user">{{ order.created_at|date:"d.m.Y H:i" }} · <span class="order-status order-status--{{ order.status }}">{{ order.get_status_display }}</span></p>
+            </div>
+            <a class="account-back" href="{% url 'account' %}">← Все заказы</a>
+        </div>
+
+        <div class="checkout-success">
+            <div class="checkout-success__grid">
+                <div>
+                    <h2 class="checkout-form__title">Состав заказа</h2>
+                    <ul class="checkout-items">
+                        {% for item in order.items.all %}
+                            <li class="checkout-item">
+                                <span>{{ item.name }} × {{ item.quantity }}</span>
+                                <span>{{ item.line_total|rub }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div>
+                    <h2 class="checkout-form__title">Доставка</h2>
+                    <p class="checkout-success__info">
+                        {{ order.get_delivery_method_display }}<br>
+                        {{ order.city }}{% if order.address %}, {{ order.address }}{% endif %}
+                    </p>
+                    <h2 class="checkout-form__title">Оплата</h2>
+                    <p class="checkout-success__info">{{ order.get_payment_method_display }}</p>
+                </div>
+            </div>
+
+            <div class="checkout-rows">
+                <div class="order-row">
+                    <span>Товары</span>
+                    <span class="order-row__value">{{ order.subtotal|rub }}</span>
+                </div>
+                {% if order.discount %}
+                    <div class="order-row">
+                        <span>Скидка</span>
+                        <span class="order-row__value">−{{ order.discount|rub }}</span>
+                    </div>
+                {% endif %}
+                <div class="order-row">
+                    <span>Доставка</span>
+                    <span class="order-row__value">{% if order.delivery_cost %}{{ order.delivery_cost|rub }}{% else %}Бесплатно{% endif %}</span>
+                </div>
+            </div>
+
+            <div class="checkout-total">
+                <span>Итого</span>
+                <strong>{{ order.total|rub }}</strong>
+            </div>
+
+            <div class="account-actions">
+                <form method="post" action="{% url 'reorder' order.token %}">
+                    {% csrf_token %}
+                    <button class="btn btn--dark" type="submit">Повторить заказ</button>
+                </form>
+                {% if order.status == "new" or order.status == "processing" %}
+                    <form method="post" action="{% url 'cancel_order' order.token %}">
+                        {% csrf_token %}
+                        <button class="btn btn--light" type="submit">Отменить заказ</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

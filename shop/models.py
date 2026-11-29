@@ -40,7 +40,11 @@ class Product(models.Model):
     old_price = models.PositiveIntegerField("Старая цена, ₽", null=True, blank=True)
 
     badge = models.CharField("Метка", max_length=30, blank=True)
-    image = models.ImageField("Фото", upload_to="products/", blank=True)
+    image = models.ImageField(
+        "Фото товара",
+        upload_to="products/",
+        help_text="Обязательно. Загрузите фото — оно появится в карточке, корзине и на странице товара.",
+    )
 
     is_hit = models.BooleanField("Хит продаж", default=False)
     is_new = models.BooleanField("Новинка", default=False)

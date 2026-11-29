@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load shop_extras static %}
+
+{% block title %}{{ product.name }} — ХВОСТ.{% endblock %}
+{% block description %}{{ product.subtitle }}. Натуральный корм ХВОСТ.{% endblock %}
+{% block body_class %}page-product{% endblock %}
+
+{% block content %}
+<div class="product-page">
+    <div class="container">
+
+        <div class="product-detail">
+            <div class="product-detail__photo">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="Корм {{ product.name }}">
+                {% else %}
+                    <img src="{% static 'img/product-placeholder.jpg' %}" alt="Корм {{ product.name }}">
+                {% endif %}
+                {% if product.badge %}
+                    <span class="product-badge">{{ product.badge }}</span>
+                {% endif %}
+            </div>
+
+            <div class="product-detail__info">
+                <p class="eyebrow">{{ product.pet_label }}</p>
+                <h1 class="product-detail__title">{{ product.name }}</h1>
+                <p class="product-detail__subtitle">{{ product.subtitle }}</p>
+
+                {% if product.description %}
+                    <p class="product-detail__description">{{ product.description }}</p>
+                {% endif %}
+
+                <div class="product-detail__specs">
+                    <span>{{ product.get_age_display }}</span>
+                    <span>{{ product.get_ingredient_display }}</span>
+                    <span>{{ product.weight }}</span>
+                </div>
+
+                <div class="product-detail__price">
+                    <span class="product-detail__current">{{ product.price|rub }}</span>
+                    {% if product.has_discount %}
+                        <span class="product-detail__old">{{ product.old_price|rub }}</span>
+                    {% endif %}
+                </div>
+
+                <form class="product-buy" method="post" action="{% url 'cart_add' product.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <label class="visually-hidden" for="qty">Количество</label>
+                    <input class="product-qty" id="qty" type="number" name="quantity" value="1" min="1">
+                    <button class="btn btn--dark" type="submit">В корзину</button>
+                </form>
+
+                <p class="product-detail__note">Доставка по всей России от 2 дней. Бесплатно от 3 000 ₽.</p>
+            </div>
+        </div>
+
+        {% if related %}
+            <section class="related">
+                <h2 class="related__title">Ещё для вашего хвостика</h2>
+                <div class="product-grid product-grid--catalog">
+                    {% for product in related %}
+                        {% include "shop/_product_card.html" with product=product compact=True %}
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

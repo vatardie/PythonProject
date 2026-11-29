@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Max, Min
@@ -74,6 +75,62 @@ def logout_view(request):
 
 def about(request):
     return render(request, "shop/about.html", {"active_nav": "about"})
+
+
+def product_detail(request, slug):
+    product = get_object_or_404(Product, slug=slug)
+    related = (
+        Product.objects.filter(pet=product.pet)
+        .exclude(pk=product.pk)
+        .order_by("featured_order", "id")[:3]
+    )
+    return render(
+        request,
+        "shop/product.html",
+        {"product": product, "related": related, "active_nav": "catalog"},
+    )
+
+
+@login_required
+def account(request):
+    orders = request.user.orders.prefetch_related("items")
+    return render(request, "shop/account.html", {"orders": orders})
+
+
+@login_required
+def account_order(request, token):
+    order = get_object_or_404(Order, token=token, user=request.user)
+    return render(request, "shop/account_order.html", {"order": order})
+
+
+@require_POST
+@login_required
+def reorder(request, token):
+    order = get_object_or_404(Order, token=token, user=request.user)
+    cart = Cart(request)
+    added = 0
+    for item in order.items.select_related("product"):
+        if item.product:
+            cart.add(item.product, item.quantity)
+            added += 1
+    if added:
+        messages.success(request, "Товары из заказа снова в корзине")
+    else:
+        messages.error(request, "Товаров из этого заказа больше нет в каталоге")
+    return redirect("cart")
+
+
+@require_POST
+@login_required
+def cancel_order(request, token):
+    order = get_object_or_404(Order, token=token, user=request.user)
+    if order.status in (Order.STATUS_NEW, Order.STATUS_PROCESSING):
+        order.status = Order.STATUS_CANCELED
+        order.save(update_fields=["status", "updated_at"])
+        messages.success(request, "Заказ отменён")
+    else:
+        messages.error(request, "Этот заказ уже нельзя отменить")
+    return redirect("account_order", token=order.token)
 
 
 def catalog(request):

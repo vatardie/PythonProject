@@ -50,9 +50,11 @@ class RegisterForm(forms.Form):
 
 
 class LoginForm(forms.Form):
-    email = forms.EmailField(
-        label="Электронная почта",
-        widget=forms.EmailInput(attrs={"placeholder": "name@example.ru", "autocomplete": "email"}),
+    email = forms.CharField(
+        label="Электронная почта или логин",
+        widget=forms.TextInput(
+            attrs={"placeholder": "name@example.ru или логин", "autocomplete": "username"}
+        ),
     )
     password = forms.CharField(
         label="Пароль",
@@ -67,14 +69,19 @@ class LoginForm(forms.Form):
 
     def clean(self):
         cleaned = super().clean()
-        email = cleaned.get("email")
+        identifier = (cleaned.get("email") or "").strip()
         password = cleaned.get("password")
-        if email and password:
+        if identifier and password:
+            username = (
+                User.objects.filter(Q(email__iexact=identifier) | Q(username__iexact=identifier))
+                .values_list("username", flat=True)
+                .first()
+            )
             self.user = authenticate(
-                self.request, username=email.strip().lower(), password=password
+                self.request, username=username or identifier.lower(), password=password
             )
             if self.user is None:
-                raise ValidationError("Неверная почта или пароль.")
+                raise ValidationError("Неверная почта, логин или пароль.")
         return cleaned
 
 

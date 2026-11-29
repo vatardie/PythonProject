@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+
+{% block title %}Личный кабинет — ХВОСТ.{% endblock %}
+{% block body_class %}page-account{% endblock %}
+
+{% block content %}
+<div class="account-page">
+    <div class="container">
+
+        <div class="account-head">
+            <div>
+                <h1 class="account-title">Личный кабинет</h1>
+                <p class="account-user">{{ user.first_name|default:user.username }}{% if user.email %} · {{ user.email }}{% endif %}</p>
+            </div>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="btn btn--dark" type="submit">Выйти</button>
+            </form>
+        </div>
+
+        <h2 class="account-subtitle">Мои заказы</h2>
+
+        {% if orders %}
+            <div class="account-orders">
+                {% for order in orders %}
+                    <article class="account-order">
+                        <div class="account-order__main">
+                            <a class="account-order__number" href="{% url 'account_order' order.token %}">Заказ {{ order.number }}</a>
+                            <p class="account-order__date">{{ order.created_at|date:"d.m.Y H:i" }}</p>
+                        </div>
+                        <div class="account-order__meta">
+                            <span>{{ order.item_count }} {{ order.item_count|items_word }}</span>
+                            <span class="order-status order-status--{{ order.status }}">{{ order.get_status_display }}</span>
+                        </div>
+                        <strong class="account-order__total">{{ order.total|rub }}</strong>
+                        <a class="account-order__link" href="{% url 'account_order' order.token %}">Подробнее&nbsp; ↗</a>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="account-empty">
+                <p>Заказов пока нет.</p>
+                <a class="btn btn--dark" href="{% url 'catalog' %}">Перейти в каталог</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -17,7 +17,6 @@
     <div class="container header-inner">
         <a class="brand" href="{% url 'home' %}" aria-label="ХВОСТ. — на главную">
             <span class="brand__name">ХВОСТ.</span>
-            <span class="brand__tagline">Еда для тех, кого любят</span>
         </a>
 
         <nav class="main-nav" aria-label="Основная навигация">
@@ -28,10 +27,7 @@
         <div class="header-actions">
             {% block header_login %}
                 {% if user.is_authenticated %}
-                    <form class="logout-form" method="post" action="{% url 'logout' %}">
-                        {% csrf_token %}
-                        <button class="login-link" type="submit">Выйти</button>
-                    </form>
+                    <a class="login-link" href="{% url 'account' %}">Кабинет</a>
                 {% else %}
                     <a class="login-link" href="{% url 'login' %}">Войти</a>
                 {% endif %}
@@ -89,7 +85,6 @@
                 {% if user.is_staff %}
                     <a href="{% url 'admin:index' %}">Админка</a>
                 {% endif %}
-                <span title="Раздел скоро появится">Политика конфиденциальности</span>
             </div>
         </div>
     </div>

@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.templatetags.static import static
 from django.utils.html import format_html
 
 from .models import Order, OrderItem, Product
@@ -65,11 +66,10 @@ class ProductAdmin(admin.ModelAdmin):
 
     @admin.display(description="Фото")
     def preview(self, obj):
-        if not obj.image:
-            return "—"
+        url = obj.image.url if obj.image else static("img/product-placeholder.jpg")
         return format_html(
             '<img src="{}" style="width:64px;height:64px;object-fit:cover;border-radius:6px" alt="">',
-            obj.image.url,
+            url,
         )
 
 

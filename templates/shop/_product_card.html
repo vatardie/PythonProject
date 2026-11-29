@@ -1,16 +1,20 @@
-{% load shop_extras %}
+{% load shop_extras static %}
 <article class="product-card{% if compact %} product-card--compact{% endif %}" id="product-{{ product.id }}">
     <div class="product-card__photo">
-        {% if product.image %}
-            <img class="product-card__image" src="{{ product.image.url }}" alt="Корм {{ product.name }}" loading="lazy">
-        {% endif %}
+        <a class="product-card__photo-link" href="{% url 'product' product.slug %}" aria-label="{{ product.name }}">
+            {% if product.image %}
+                <img class="product-card__image" src="{{ product.image.url }}" alt="Корм {{ product.name }}" loading="lazy">
+            {% else %}
+                <img class="product-card__image" src="{% static 'img/product-placeholder.jpg' %}" alt="Корм {{ product.name }}" loading="lazy">
+            {% endif %}
+        </a>
         {% if product.badge %}
             <span class="product-badge">{{ product.badge }}</span>
         {% endif %}
     </div>
 
     <div class="product-card__body">
-        <h3 class="product-card__title">{{ product.name }}</h3>
+        <h3 class="product-card__title"><a href="{% url 'product' product.slug %}">{{ product.name }}</a></h3>
         <p class="product-card__subtitle">
             {% if compact %}{{ product.subtitle_short|default:product.subtitle }}{% else %}{{ product.subtitle }}{% endif %}
         </p>
